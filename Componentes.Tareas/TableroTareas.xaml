@@ -1,0 +1,280 @@
+<UserControl x:Class="Componentes.Tareas.TableroTareas"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:Componentes.Tareas"
+             mc:Ignorable="d"
+             d:DesignWidth="900"
+             d:DesignHeight="520"
+             FontFamily="Segoe UI"
+             UseLayoutRounding="True">
+
+    <UserControl.Resources>
+
+        <!-- ═══════════ Colores de cada columna ═══════════ -->
+        <SolidColorBrush x:Key="Pendiente.Fondo" Color="#FEF6E7"/>
+        <SolidColorBrush x:Key="Pendiente.Acento" Color="#F79009"/>
+        <SolidColorBrush x:Key="Pendiente.Texto" Color="#B54708"/>
+
+        <SolidColorBrush x:Key="EnProceso.Fondo" Color="#EBF3FF"/>
+        <SolidColorBrush x:Key="EnProceso.Acento" Color="#2E90FA"/>
+        <SolidColorBrush x:Key="EnProceso.Texto" Color="#175CD3"/>
+
+        <SolidColorBrush x:Key="Hecho.Fondo" Color="#E9FAF0"/>
+        <SolidColorBrush x:Key="Hecho.Acento" Color="#12B76A"/>
+        <SolidColorBrush x:Key="Hecho.Texto" Color="#027A48"/>
+
+        <!-- ═══════════ Columna ═══════════ -->
+        <!-- El borde es transparente y se colorea mientras se arrastra una tarjeta encima -->
+        <Style x:Key="EstiloColumna" TargetType="Border">
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="10,14,10,8"/>
+            <Setter Property="Margin" Value="6,0"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="AllowDrop" Value="True"/>
+        </Style>
+
+        <Style x:Key="EstiloCabecera" TargetType="DockPanel">
+            <Setter Property="Margin" Value="6,0,6,10"/>
+        </Style>
+
+        <Style x:Key="EstiloPuntoColumna" TargetType="Ellipse">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="EstiloTituloColumna" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#101828"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="EstiloContador" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="MinWidth" Value="26"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="EstiloTextoContador" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="EstiloScroll" TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="PanningMode" Value="VerticalOnly"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+
+        <!-- Hueco discontinuo que se ve cuando la columna está vacía -->
+        <Style x:Key="EstiloVacio" TargetType="Grid">
+            <Setter Property="Height" Value="92"/>
+            <Setter Property="Margin" Value="6,4,6,0"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+
+        <Style x:Key="EstiloMarcoVacio" TargetType="Rectangle">
+            <Setter Property="RadiusX" Value="10"/>
+            <Setter Property="RadiusY" Value="10"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+            <Setter Property="StrokeDashArray" Value="4 3"/>
+            <Setter Property="Opacity" Value="0.55"/>
+        </Style>
+
+        <Style x:Key="EstiloTextoVacio" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="16,0"/>
+        </Style>
+
+        <!-- Barra de desplazamiento fina (se aplica a los ScrollViewer del tablero) -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Barra" CornerRadius="3" Margin="1,0"
+                                                        Background="#29101828"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Barra" Property="Background" Value="#4D101828"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Barra" Property="Background" Value="#66101828"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Orientation" Value="Horizontal">
+                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height" Value="8"/>
+                    <Setter Property="MinHeight" Value="8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Grid de tres columnas: Pendiente | En proceso | Hecho -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="200"/>
+            <ColumnDefinition Width="*" MinWidth="200"/>
+            <ColumnDefinition Width="*" MinWidth="200"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══════════════════ COLUMNA 1 · PENDIENTE ═══════════════════ -->
+        <Border x:Name="ColumnaPendiente"
+                Grid.Column="0"
+                Style="{StaticResource EstiloColumna}"
+                Background="{StaticResource Pendiente.Fondo}"
+                Tag="{x:Static local:EstadoTarea.Pendiente}"
+                DragOver="Columna_DragOver"
+                DragLeave="Columna_DragLeave"
+                Drop="Columna_Drop">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Style="{StaticResource EstiloCabecera}">
+                    <Border DockPanel.Dock="Right" Style="{StaticResource EstiloContador}">
+                        <TextBlock x:Name="ContadorPendiente" Text="0"
+                                   Foreground="{StaticResource Pendiente.Texto}"
+                                   Style="{StaticResource EstiloTextoContador}"/>
+                    </Border>
+                    <Ellipse Fill="{StaticResource Pendiente.Acento}" Style="{StaticResource EstiloPuntoColumna}"/>
+                    <TextBlock Text="Pendiente" Style="{StaticResource EstiloTituloColumna}"/>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1" Style="{StaticResource EstiloScroll}">
+                    <StackPanel x:Name="PanelPendiente"
+                                Background="{StaticResource Pendiente.Fondo}"
+                                Margin="6,4,6,8"/>
+                </ScrollViewer>
+
+                <Grid x:Name="VacioPendiente" Grid.Row="1" Style="{StaticResource EstiloVacio}">
+                    <Rectangle Stroke="{StaticResource Pendiente.Acento}" Style="{StaticResource EstiloMarcoVacio}"/>
+                    <TextBlock Text="No hay tareas pendientes"
+                               Foreground="{StaticResource Pendiente.Texto}"
+                               Style="{StaticResource EstiloTextoVacio}"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ═══════════════════ COLUMNA 2 · EN PROCESO ═══════════════════ -->
+        <Border x:Name="ColumnaEnProceso"
+                Grid.Column="1"
+                Style="{StaticResource EstiloColumna}"
+                Background="{StaticResource EnProceso.Fondo}"
+                Tag="{x:Static local:EstadoTarea.EnProceso}"
+                DragOver="Columna_DragOver"
+                DragLeave="Columna_DragLeave"
+                Drop="Columna_Drop">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Style="{StaticResource EstiloCabecera}">
+                    <Border DockPanel.Dock="Right" Style="{StaticResource EstiloContador}">
+                        <TextBlock x:Name="ContadorEnProceso" Text="0"
+                                   Foreground="{StaticResource EnProceso.Texto}"
+                                   Style="{StaticResource EstiloTextoContador}"/>
+                    </Border>
+                    <Ellipse Fill="{StaticResource EnProceso.Acento}" Style="{StaticResource EstiloPuntoColumna}"/>
+                    <TextBlock Text="En proceso" Style="{StaticResource EstiloTituloColumna}"/>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1" Style="{StaticResource EstiloScroll}">
+                    <StackPanel x:Name="PanelEnProceso"
+                                Background="{StaticResource EnProceso.Fondo}"
+                                Margin="6,4,6,8"/>
+                </ScrollViewer>
+
+                <Grid x:Name="VacioEnProceso" Grid.Row="1" Style="{StaticResource EstiloVacio}">
+                    <Rectangle Stroke="{StaticResource EnProceso.Acento}" Style="{StaticResource EstiloMarcoVacio}"/>
+                    <TextBlock Text="Arrastra aquí una tarea para empezarla"
+                               Foreground="{StaticResource EnProceso.Texto}"
+                               Style="{StaticResource EstiloTextoVacio}"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ═══════════════════ COLUMNA 3 · HECHO ═══════════════════ -->
+        <Border x:Name="ColumnaHecho"
+                Grid.Column="2"
+                Style="{StaticResource EstiloColumna}"
+                Background="{StaticResource Hecho.Fondo}"
+                Tag="{x:Static local:EstadoTarea.Hecho}"
+                DragOver="Columna_DragOver"
+                DragLeave="Columna_DragLeave"
+                Drop="Columna_Drop">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Style="{StaticResource EstiloCabecera}">
+                    <Border DockPanel.Dock="Right" Style="{StaticResource EstiloContador}">
+                        <TextBlock x:Name="ContadorHecho" Text="0"
+                                   Foreground="{StaticResource Hecho.Texto}"
+                                   Style="{StaticResource EstiloTextoContador}"/>
+                    </Border>
+                    <Ellipse Fill="{StaticResource Hecho.Acento}" Style="{StaticResource EstiloPuntoColumna}"/>
+                    <TextBlock Text="Hecho" Style="{StaticResource EstiloTituloColumna}"/>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1" Style="{StaticResource EstiloScroll}">
+                    <StackPanel x:Name="PanelHecho"
+                                Background="{StaticResource Hecho.Fondo}"
+                                Margin="6,4,6,8"/>
+                </ScrollViewer>
+
+                <Grid x:Name="VacioHecho" Grid.Row="1" Style="{StaticResource EstiloVacio}">
+                    <Rectangle Stroke="{StaticResource Hecho.Acento}" Style="{StaticResource EstiloMarcoVacio}"/>
+                    <TextBlock Text="Las tareas terminadas aparecerán aquí"
+                               Foreground="{StaticResource Hecho.Texto}"
+                               Style="{StaticResource EstiloTextoVacio}"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

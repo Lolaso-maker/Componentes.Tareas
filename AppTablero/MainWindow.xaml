@@ -1,0 +1,203 @@
+<Window x:Class="AppTablero.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="clr-namespace:AppTablero"
+        xmlns:componentes="clr-namespace:Componentes.Tareas;assembly=Componentes.Tareas"
+        mc:Ignorable="d"
+        Title="Tablero de tareas"
+        Width="1280" Height="780"
+        MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Color.Fondo}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        FocusManager.FocusedElement="{Binding ElementName=txtTitulo}">
+
+    <Window.Resources>
+        <local:TextoVacioAValorPorDefecto x:Key="TextoOValorPorDefecto"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══════════════════ PANEL LATERAL ═══════════════════ -->
+        <Border Background="{StaticResource Color.Superficie}"
+                BorderBrush="{StaticResource Color.Borde}"
+                BorderThickness="0,0,1,0">
+            <DockPanel Margin="20,24,20,20">
+
+                <!-- Estado del guardado automático (abajo del todo) -->
+                <Border DockPanel.Dock="Bottom"
+                        Margin="4,0"
+                        Background="#F9FAFB"
+                        BorderBrush="{StaticResource Color.Borde}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12,10">
+                    <StackPanel>
+                        <DockPanel>
+                            <Ellipse x:Name="IndicadorGuardado"
+                                     Width="7" Height="7"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{StaticResource Color.Exito}"/>
+                            <TextBlock x:Name="txtEstadoGuardado"
+                                       Text="Guardado automático activado"
+                                       FontSize="12"
+                                       Foreground="{StaticResource Color.TextoSecundario}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <Button Content="Mostrar el archivo JSON"
+                                Style="{StaticResource BotonEnlace}"
+                                HorizontalAlignment="Left"
+                                Margin="15,5,0,0"
+                                Click="MostrarArchivo_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Focusable="False">
+                    <!-- Margen lateral para que no se recorte el halo de foco de los TextBox -->
+                    <StackPanel Margin="4,0,4,16">
+
+                        <!-- Marca -->
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="36" Height="36" CornerRadius="10"
+                                    Background="{StaticResource Color.Primario}">
+                                <Canvas Width="16" Height="16">
+                                    <Rectangle Width="4" Height="16" RadiusX="1.5" RadiusY="1.5" Fill="White"/>
+                                    <Rectangle Canvas.Left="6" Width="4" Height="11" RadiusX="1.5" RadiusY="1.5"
+                                               Fill="White" Opacity="0.85"/>
+                                    <Rectangle Canvas.Left="12" Width="4" Height="7" RadiusX="1.5" RadiusY="1.5"
+                                               Fill="White" Opacity="0.7"/>
+                                </Canvas>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Tablero de tareas"
+                                           FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Color.Texto}"/>
+                                <TextBlock Text="UD3 · Componentes propios"
+                                           FontSize="12" Margin="0,1,0,0"
+                                           Foreground="{StaticResource Color.TextoApagado}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Formulario: dos TextBox y el botón Añadir -->
+                        <TextBlock Text="NUEVA TAREA" Style="{StaticResource EtiquetaSeccion}" Margin="0,36,0,14"/>
+
+                        <TextBlock Text="Título" Style="{StaticResource EtiquetaCampo}"/>
+                        <TextBox x:Name="txtTitulo"
+                                 Style="{StaticResource CampoTexto}"
+                                 Tag="¿Qué hay que hacer?"
+                                 MaxLength="80"
+                                 TextChanged="TxtTitulo_TextChanged"/>
+                        <TextBlock x:Name="txtError"
+                                   Text="Escribe un título para la tarea."
+                                   FontSize="12"
+                                   Margin="2,6,0,0"
+                                   Foreground="{StaticResource Color.Error}"
+                                   Visibility="Collapsed"/>
+
+                        <TextBlock Style="{StaticResource EtiquetaCampo}" Margin="0,16,0,6">
+                            <Run Text="Descripción"/>
+                            <Run Text="(opcional)" FontWeight="Normal" Foreground="{StaticResource Color.TextoApagado}"/>
+                        </TextBlock>
+                        <TextBox x:Name="txtDescripcion"
+                                 Style="{StaticResource CampoTexto}"
+                                 Tag="Añade algún detalle…"
+                                 Height="88"
+                                 MaxLength="300"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"/>
+
+                        <Button Style="{StaticResource BotonPrincipal}"
+                                Margin="0,18,0,0"
+                                IsDefault="True"
+                                Click="BotonAgregar_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="+" FontSize="16" Margin="0,-2,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Añadir tarea" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- La tarjeta también se puede usar sola: vista previa enlazada a los TextBox -->
+                        <TextBlock Text="VISTA PREVIA" Style="{StaticResource EtiquetaSeccion}" Margin="0,32,0,12"/>
+
+                        <componentes:TarjetaTarea x:Name="VistaPrevia"
+                                                  Titulo="{Binding Text, ElementName=txtTitulo, Converter={StaticResource TextoOValorPorDefecto}}"
+                                                  Descripcion="{Binding Text, ElementName=txtDescripcion, Converter={StaticResource TextoOValorPorDefecto}}"
+                                                  MostrarAcciones="False"
+                                                  IsHitTestVisible="False"
+                                                  Focusable="False"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ═══════════════════ ZONA DEL TABLERO ═══════════════════ -->
+        <Grid Grid.Column="1" Margin="22">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Cabecera con el progreso -->
+            <Grid Margin="6,0,6,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Mi tablero"
+                               FontSize="24" FontWeight="SemiBold"
+                               Foreground="{StaticResource Color.Texto}"/>
+                    <TextBlock Text="Arrastra las tarjetas entre columnas o pulsa → para avanzarlas."
+                               FontSize="13" Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{StaticResource Color.TextoSecundario}"/>
+                </StackPanel>
+
+                <Border Grid.Column="1"
+                        Width="240"
+                        Margin="16,0,0,0"
+                        Padding="14,10,14,12"
+                        VerticalAlignment="Center"
+                        CornerRadius="12"
+                        Background="{StaticResource Color.Superficie}"
+                        BorderBrush="{StaticResource Color.Borde}"
+                        BorderThickness="1">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock x:Name="txtPorcentaje"
+                                       DockPanel.Dock="Right"
+                                       Text="0 %"
+                                       FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Color.Texto}"/>
+                            <TextBlock x:Name="txtResumen"
+                                       Text="Sin tareas"
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource Color.TextoSecundario}"/>
+                        </DockPanel>
+                        <ProgressBar x:Name="BarraProgreso"
+                                     Style="{StaticResource BarraProgreso}"
+                                     Maximum="100"
+                                     Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- El componente: tablero de tres columnas -->
+            <componentes:TableroTareas x:Name="Tablero"
+                                       Grid.Row="1"
+                                       TareasCambiadas="Tablero_TareasCambiadas"/>
+        </Grid>
+    </Grid>
+</Window>

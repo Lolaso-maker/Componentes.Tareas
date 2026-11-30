@@ -1,0 +1,218 @@
+<Application x:Class="AppTablero.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+
+    <Application.Resources>
+
+        <!-- ═══════════ Paleta de la aplicación ═══════════ -->
+        <SolidColorBrush x:Key="Color.Fondo" Color="#F7F8FA"/>
+        <SolidColorBrush x:Key="Color.Superficie" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Color.Borde" Color="#EAECF0"/>
+        <SolidColorBrush x:Key="Color.BordeCampo" Color="#D0D5DD"/>
+        <SolidColorBrush x:Key="Color.BordeCampoHover" Color="#98A2B3"/>
+        <SolidColorBrush x:Key="Color.Texto" Color="#101828"/>
+        <SolidColorBrush x:Key="Color.TextoEtiqueta" Color="#344054"/>
+        <SolidColorBrush x:Key="Color.TextoSecundario" Color="#475467"/>
+        <SolidColorBrush x:Key="Color.TextoApagado" Color="#98A2B3"/>
+        <SolidColorBrush x:Key="Color.Primario" Color="#444CE7"/>
+        <SolidColorBrush x:Key="Color.PrimarioHover" Color="#3538CD"/>
+        <SolidColorBrush x:Key="Color.PrimarioPulsado" Color="#2D31A6"/>
+        <SolidColorBrush x:Key="Color.PrimarioSuave" Color="#E0EAFF"/>
+        <SolidColorBrush x:Key="Color.Exito" Color="#12B76A"/>
+        <SolidColorBrush x:Key="Color.Error" Color="#D92D20"/>
+
+        <!-- ═══════════ Textos ═══════════ -->
+        <Style x:Key="EtiquetaSeccion" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Color.TextoApagado}"/>
+        </Style>
+
+        <Style x:Key="EtiquetaCampo" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Color.TextoEtiqueta}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <!-- ═══════════ Cuadro de texto con marcador (el texto de Tag) ═══════════ -->
+        <Style x:Key="CampoTexto" TargetType="TextBox">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Foreground" Value="{StaticResource Color.Texto}"/>
+            <Setter Property="Background" Value="{StaticResource Color.Superficie}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Color.BordeCampo}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Color.Primario}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Color.Primario}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid>
+                            <!-- Halo que aparece al tener el foco -->
+                            <Border x:Name="Halo" Margin="-3" CornerRadius="11" BorderThickness="3"
+                                    BorderBrush="{StaticResource Color.PrimarioSuave}" Visibility="Collapsed"/>
+                            <Border x:Name="Marco" CornerRadius="8"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <Grid>
+                                    <ScrollViewer x:Name="PART_ContentHost"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  Focusable="False"
+                                                  HorizontalScrollBarVisibility="Hidden"
+                                                  VerticalScrollBarVisibility="Hidden"/>
+                                    <TextBlock x:Name="Marcador"
+                                               Text="{TemplateBinding Tag}"
+                                               Margin="{TemplateBinding Padding}"
+                                               Padding="2,0,0,0"
+                                               Foreground="{StaticResource Color.TextoApagado}"
+                                               TextWrapping="Wrap"
+                                               IsHitTestVisible="False"
+                                               Visibility="Collapsed"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Marcador" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Marco" Property="BorderBrush" Value="{StaticResource Color.BordeCampoHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Marco" Property="BorderBrush" Value="{StaticResource Color.Primario}"/>
+                                <Setter TargetName="Halo" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══════════ Botones ═══════════ -->
+        <Style x:Key="BotonPrincipal" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Color.Primario}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Color.PrimarioHover}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Color.PrimarioPulsado}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BotonEnlace" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Color.Primario}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter RecognizesAccessKey="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource Color.PrimarioPulsado}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ═══════════ Barra de progreso redondeada ═══════════ -->
+        <Style x:Key="BarraProgreso" TargetType="ProgressBar">
+            <Setter Property="Height" Value="6"/>
+            <Setter Property="Background" Value="{StaticResource Color.Borde}"/>
+            <Setter Property="Foreground" Value="{StaticResource Color.Exito}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}"/>
+                            <Border x:Name="PART_Indicator" CornerRadius="3" HorizontalAlignment="Left"
+                                    Background="{TemplateBinding Foreground}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══════════ Barra de desplazamiento fina ═══════════ -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Barra" CornerRadius="3" Margin="1,0"
+                                                        Background="#29101828"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Barra" Property="Background" Value="#4D101828"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Barra" Property="Background" Value="#66101828"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Orientation" Value="Horizontal">
+                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height" Value="8"/>
+                    <Setter Property="MinHeight" Value="8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Application.Resources>
+</Application>
